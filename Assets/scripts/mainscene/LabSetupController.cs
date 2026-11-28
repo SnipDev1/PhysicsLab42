@@ -192,8 +192,13 @@ public class LabSetupController : MonoBehaviour
     void Update()
     {
         bool modalBlocked = ExitButton.IsPaused || HelpPanelController.IsOpen || LabTutorialController.IsModalOpen || SettingsPanelController.IsOpen || DevMenuController.IsOpen;
-        if (_reticleGo != null && _reticleGo.activeSelf == modalBlocked)
-            _reticleGo.SetActive(!modalBlocked);
+        bool cursorLocked = Cursor.lockState == CursorLockMode.Locked;
+        if (_reticleGo != null)
+        {
+            bool showReticle = !modalBlocked && cursorLocked;
+            if (_reticleGo.activeSelf != showReticle)
+                _reticleGo.SetActive(showReticle);
+        }
         if (_hudRoot != null && _hudRoot.activeSelf == modalBlocked)
             _hudRoot.SetActive(!modalBlocked);
 
@@ -212,6 +217,14 @@ public class LabSetupController : MonoBehaviour
 
         // Горячие клавиши автосборки [C] и авторазборки [R]/[Backspace] отключены по методике;
         // сами методы AutoConnectStandardCircuit() и ClearAllWires() сохранены.
+
+        if (!cursorLocked)
+        {
+            HoveredObject = null;
+            _hoverText = "Кликните по экрану, чтобы зафиксировать камеру  ([Esc] — освободить курсор)";
+            UpdateHud();
+            return;
+        }
 
         UpdateHoverTooltip();
 
@@ -669,10 +682,7 @@ public class LabSetupController : MonoBehaviour
 
         if (_selectionMarker == null)
         {
-            _selectionMarker = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            _selectionMarker.name = "PortSelectionMarker";
-            if (_selectionMarker.TryGetComponent<Collider>(out Collider col))
-                Destroy(col);
+            _selectionMarker = MainMenuUiFactory.CreateMarkerSphere("PortSelectionMarker");
             _selectionMarker.transform.localScale = Vector3.one * 0.032f;
             Renderer r = _selectionMarker.GetComponent<Renderer>();
             if (r != null)

@@ -327,4 +327,68 @@ public static class MainMenuUiFactory
 
         return (slider, valTmp);
     }
+
+    private static Mesh _cachedMarkerSphereMesh;
+
+    /// <summary>
+    /// Creates a visual-only sphere without SphereCollider so WebGL builds never fail when physics colliders are stripped.
+    /// </summary>
+    public static GameObject CreateMarkerSphere(string name)
+    {
+        var go = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
+        go.GetComponent<MeshFilter>().sharedMesh = GetOrCreateMarkerSphereMesh();
+        return go;
+    }
+
+    private static Mesh GetOrCreateMarkerSphereMesh()
+    {
+        if (_cachedMarkerSphereMesh != null) return _cachedMarkerSphereMesh;
+
+        const int rings = 8;
+        const int sectors = 12;
+        const float radius = 0.5f;
+
+        var vertices = new Vector3[(rings + 1) * (sectors + 1)];
+        var normals = new Vector3[vertices.Length];
+        var triangles = new int[rings * sectors * 6];
+
+        int v = 0;
+        for (int r = 0; r <= rings; r++)
+        {
+            float phi = Mathf.PI * r / rings;
+            float sinPhi = Mathf.Sin(phi);
+            float cosPhi = Mathf.Cos(phi);
+            for (int s = 0; s <= sectors; s++)
+            {
+                float theta = 2f * Mathf.PI * s / sectors;
+                var n = new Vector3(sinPhi * Mathf.Cos(theta), cosPhi, sinPhi * Mathf.Sin(theta));
+                normals[v] = n;
+                vertices[v] = n * radius;
+                v++;
+            }
+        }
+
+        int t = 0;
+        for (int r = 0; r < rings; r++)
+        {
+            for (int s = 0; s < sectors; s++)
+            {
+                int i0 = r * (sectors + 1) + s;
+                int i1 = i0 + sectors + 1;
+                triangles[t++] = i0;
+                triangles[t++] = i0 + 1;
+                triangles[t++] = i1;
+                triangles[t++] = i0 + 1;
+                triangles[t++] = i1 + 1;
+                triangles[t++] = i1;
+            }
+        }
+
+        _cachedMarkerSphereMesh = new Mesh { name = "ProceduralMarkerSphere" };
+        _cachedMarkerSphereMesh.vertices = vertices;
+        _cachedMarkerSphereMesh.normals = normals;
+        _cachedMarkerSphereMesh.triangles = triangles;
+        _cachedMarkerSphereMesh.RecalculateBounds();
+        return _cachedMarkerSphereMesh;
+    }
 }

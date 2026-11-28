@@ -52,7 +52,9 @@ public class RotaryKnob : MonoBehaviour
 
     void Update()
     {
-        if (ExitButton.IsPaused || HelpPanelController.IsOpen || SettingsPanelController.IsOpen || LabTutorialController.IsModalOpen || DevMenuController.IsOpen)
+        if (ExitButton.IsPaused || HelpPanelController.IsOpen || SettingsPanelController.IsOpen ||
+            LabTutorialController.IsModalOpen || DevMenuController.IsOpen ||
+            Cursor.lockState != CursorLockMode.Locked)
         {
             if (_isDragging)
             {
@@ -79,9 +81,17 @@ public class RotaryKnob : MonoBehaviour
             }
             else
             {
-                float dragDelta = Input.GetAxis("Mouse X") + Input.GetAxis("Mouse Y") * 0.5f;
-                if (Mathf.Abs(dragDelta) > 0.0001f)
-                    ApplyAngleDelta(-dragDelta * dragSensitivity);
+                float rawX = Input.GetAxisRaw("Mouse X");
+                float rawY = Input.GetAxisRaw("Mouse Y");
+                if (!float.IsNaN(rawX) && !float.IsNaN(rawY) &&
+                    !float.IsInfinity(rawX) && !float.IsInfinity(rawY) &&
+                    Mathf.Abs(rawX) <= Player.rotateMovement.MaxRawAxisSpike &&
+                    Mathf.Abs(rawY) <= Player.rotateMovement.MaxRawAxisSpike)
+                {
+                    float dragDelta = rawX + rawY * 0.5f;
+                    if (Mathf.Abs(dragDelta) > 0.0001f)
+                        ApplyAngleDelta(-dragDelta * dragSensitivity);
+                }
             }
         }
 

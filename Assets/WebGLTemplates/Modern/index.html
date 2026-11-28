@@ -303,6 +303,22 @@
 
       const buildUrl = "Build";
       const loaderUrl = buildUrl + "/{{{ LOADER_FILENAME }}}";
+
+      // Swallow rejected Pointer Lock promises (e.g. post-Esc cooldown or non-gesture calls in Chromium)
+      if (canvas.requestPointerLock) {
+        const nativeRequestPointerLock = canvas.requestPointerLock.bind(canvas);
+        canvas.requestPointerLock = function (...args) {
+          try {
+            const result = nativeRequestPointerLock(...args);
+            if (result && typeof result.catch === "function") {
+              return result.catch(() => {});
+            }
+            return result;
+          } catch (_) {
+            return undefined;
+          }
+        };
+      }
       const config = {
         arguments: [],
         dataUrl: buildUrl + "/{{{ DATA_FILENAME }}}",

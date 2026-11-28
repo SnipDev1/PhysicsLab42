@@ -172,6 +172,48 @@ public class LabPhysicsTests
         }
     }
 
+    [Test]
+    public void RotateMovement_FilterMouseDelta_RejectsSpikesAndClamps()
+    {
+        // Normal delta scales proportionally without Time.deltaTime amplification
+        Vector2 normal = Player.rotateMovement.FilterMouseDelta(new Vector2(1f, -0.5f), 75f, 1f);
+        Assert.AreEqual(75f / 60f, normal.x, 0.001f);
+        Assert.AreEqual(-37.5f / 60f, normal.y, 0.001f);
+
+        // NaN / Infinity inputs are rejected safely
+        Assert.AreEqual(Vector2.zero, Player.rotateMovement.FilterMouseDelta(new Vector2(float.NaN, 1f), 75f, 1f));
+        Assert.AreEqual(Vector2.zero, Player.rotateMovement.FilterMouseDelta(new Vector2(1f, float.PositiveInfinity), 75f, 1f));
+
+        // Single-frame Chromium pointer-lock warp spikes (> MaxRawAxisSpike) are dropped
+        Assert.AreEqual(Vector2.zero, Player.rotateMovement.FilterMouseDelta(new Vector2(50f, 0f), 75f, 1f));
+        Assert.AreEqual(Vector2.zero, Player.rotateMovement.FilterMouseDelta(new Vector2(0f, -40f), 75f, 1f));
+
+        // Extreme valid sensitivity is clamped to MaxDegreesPerFrame
+        Vector2 clamped = Player.rotateMovement.FilterMouseDelta(new Vector2(30f, -30f), 250f, 1f);
+        Assert.AreEqual(Player.rotateMovement.MaxDegreesPerFrame, clamped.x, 0.001f);
+        Assert.AreEqual(-Player.rotateMovement.MaxDegreesPerFrame, clamped.y, 0.001f);
+    }
+
+    [Test]
+    public void CreateMarkerSphere_HasMeshAndNoCollider()
+    {
+        GameObject marker = MainMenuUiFactory.CreateMarkerSphere("TestMarker");
+        try
+        {
+            var mf = marker.GetComponent<MeshFilter>();
+            var mr = marker.GetComponent<MeshRenderer>();
+            Assert.IsNotNull(mf);
+            Assert.IsNotNull(mf.sharedMesh);
+            Assert.Greater(mf.sharedMesh.vertexCount, 10);
+            Assert.IsNotNull(mr);
+            Assert.IsNull(marker.GetComponent<Collider>(), "Marker sphere must not depend on SphereCollider");
+        }
+        finally
+        {
+            Object.DestroyImmediate(marker);
+        }
+    }
+
     [MenuItem("Tests/Run Physics Verification")]
     public static void RunVerificationFromMenu()
     {
@@ -183,6 +225,8 @@ public class LabPhysicsTests
         suite.WindowsReleaseDeployer_HelpersAndParsers_WorkCorrectly();
         suite.DisplayFormatters_MatchSevenSegmentOutput();
         suite.OffscreenHud_IsBoundsInCameraView_DetectsVisibility();
+        suite.RotateMovement_FilterMouseDelta_RejectsSpikesAndClamps();
+        suite.CreateMarkerSphere_HasMeshAndNoCollider();
         Debug.Log("[LabPhysicsTests] All verification tests passed successfully!");
     }
 }

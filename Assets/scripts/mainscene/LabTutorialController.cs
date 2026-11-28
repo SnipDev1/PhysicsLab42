@@ -606,10 +606,7 @@ public class LabTutorialController : MonoBehaviour
     {
         while (_markerPool.Count <= idx)
         {
-            GameObject sphere = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            sphere.name = $"TutorialMarker_{_markerPool.Count}";
-            if (sphere.TryGetComponent<Collider>(out var col))
-                Destroy(col);
+            GameObject sphere = MainMenuUiFactory.CreateMarkerSphere($"TutorialMarker_{_markerPool.Count}");
             Renderer r = sphere.GetComponent<Renderer>();
             if (_markerBaseMat == null)
             {
