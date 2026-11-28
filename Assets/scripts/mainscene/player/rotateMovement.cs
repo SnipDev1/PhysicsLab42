@@ -100,7 +100,7 @@ namespace Player
 
             if (zooming && LabSetupController.HoveredObject == null && Mathf.Abs(Input.mouseScrollDelta.y) > 0.01f)
             {
-                _zoomFov = Mathf.Clamp(_zoomFov - Input.mouseScrollDelta.y * 2f, 14f, 40f);
+                _zoomFov = Mathf.Clamp(_zoomFov - Input.mouseScrollDelta.y * 2f, GameSettings.MinZoomFov, GameSettings.MaxZoomFov);
                 GameSettings.ZoomFov = _zoomFov;
                 LabSetupController.Instance?.ShowCameraStatus($"Зум лупы (FOV): {_zoomFov:0}°");
             }

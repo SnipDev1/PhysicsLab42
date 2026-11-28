@@ -88,6 +88,48 @@ public class MeterDisplayController : MonoBehaviour
     private static int ComputeScaled(float value, float range) =>
         Mathf.Max(0, Mathf.RoundToInt(value * GetMultiplier(range)));
 
+    public static string FormatReading(float value, float range, out bool isOverload)
+    {
+        int multiplier = GetMultiplier(range);
+        int scaled = ComputeScaled(value, range);
+        int maxCount = Mathf.RoundToInt(range * multiplier);
+        if (scaled > maxCount || scaled > 9999)
+        {
+            isOverload = true;
+            return "1   ";
+        }
+
+        isOverload = false;
+        int onesIndex;
+        int dotAfterIndex = -1;
+        if (range <= 2.5f) { onesIndex = 0; dotAfterIndex = 0; }
+        else if (range <= 25f) { onesIndex = 1; dotAfterIndex = 1; }
+        else if (range <= 250f) { onesIndex = 2; dotAfterIndex = 2; }
+        else { onesIndex = 3; }
+
+        int[] d =
+        {
+            (scaled / 1000) % 10,
+            (scaled / 100) % 10,
+            (scaled / 10) % 10,
+            scaled % 10
+        };
+
+        for (int i = 0; i < onesIndex; i++)
+        {
+            if (d[i] == 0) d[i] = -1;
+            else break;
+        }
+
+        var sb = new System.Text.StringBuilder(5);
+        for (int i = 0; i < 4; i++)
+        {
+            sb.Append(d[i] >= 0 ? (char)('0' + d[i]) : ' ');
+            if (i == dotAfterIndex) sb.Append('.');
+        }
+        return sb.ToString().TrimStart();
+    }
+
     private static void RenderChannel(
         int scaled, float range,
         GameObject[] g1, GameObject[] g2, GameObject[] g3, GameObject[] g4,

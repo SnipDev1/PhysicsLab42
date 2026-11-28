@@ -205,6 +205,9 @@ public static class MainMenuUiFactory
         handleAreaRt.offsetMax = new Vector2(-12f, 0f);
 
         var handleRt = CreatePanel(handleAreaRt, "Handle", Color.white, true, true);
+        handleRt.anchorMin = new Vector2(0.5f, 0.5f);
+        handleRt.anchorMax = new Vector2(0.5f, 0.5f);
+        handleRt.anchoredPosition = Vector2.zero;
         handleRt.sizeDelta = new Vector2(24f, 24f);
 
         slider.fillRect = fillRt;
@@ -221,7 +224,7 @@ public static class MainMenuUiFactory
             fadeDuration = 0.08f
         };
 
-        slider.value = initialValue;
+        slider.SetValueWithoutNotify(initialValue);
         if (onValueChanged != null)
             slider.onValueChanged.AddListener(onValueChanged);
 

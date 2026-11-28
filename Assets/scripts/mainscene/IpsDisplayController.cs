@@ -65,6 +65,14 @@ public class IpsDisplayController : MonoBehaviour
         UpdateDigit(digit_Lambda, lambdaVal, isPowered);
     }
 
+    public static string FormatJ0(float baseCurrentIo)
+    {
+        int j0Scaled = Mathf.Clamp(Mathf.RoundToInt(baseCurrentIo * 1000f), 0, 1000);
+        if (j0Scaled >= 1000)
+            return "1.000";
+        return $".{j0Scaled:000}";
+    }
+
     private static void SetActiveIfChanged(GameObject go, bool target)
     {
         if (go != null && go.activeSelf != target)

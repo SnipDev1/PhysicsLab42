@@ -127,6 +127,51 @@ public class LabPhysicsTests
         Assert.AreEqual(0, WindowsReleaseDeployer.ParseExistingAssetId(sampleAssets, "NonExistent.zip"));
     }
 
+    [Test]
+    public void DisplayFormatters_MatchSevenSegmentOutput()
+    {
+        Assert.AreEqual(".000", IpsDisplayController.FormatJ0(0f));
+        Assert.AreEqual(".407", IpsDisplayController.FormatJ0(0.407f));
+        Assert.AreEqual("1.000", IpsDisplayController.FormatJ0(1f));
+
+        Assert.AreEqual("1.500", MeterDisplayController.FormatReading(1.5f, 2f, out bool ov1));
+        Assert.IsFalse(ov1);
+        Assert.AreEqual("15.00", MeterDisplayController.FormatReading(15f, 20f, out bool ov2));
+        Assert.IsFalse(ov2);
+        Assert.AreEqual("56.2", MeterDisplayController.FormatReading(56.2f, 200f, out bool ov3));
+        Assert.IsFalse(ov3);
+        Assert.AreEqual("1250", MeterDisplayController.FormatReading(1250f, 2000f, out bool ov4));
+        Assert.IsFalse(ov4);
+        Assert.AreEqual("1   ", MeterDisplayController.FormatReading(25f, 20f, out bool ov5));
+        Assert.IsTrue(ov5);
+    }
+
+    [Test]
+    public void OffscreenHud_IsBoundsInCameraView_DetectsVisibility()
+    {
+        var camGo = new GameObject("TestCam");
+        var cam = camGo.AddComponent<Camera>();
+        cam.transform.position = Vector3.zero;
+        cam.transform.rotation = Quaternion.identity;
+        cam.fieldOfView = 60f;
+        cam.aspect = 16f / 9f;
+        try
+        {
+            var centerBounds = new Bounds(new Vector3(0f, 0f, 5f), Vector3.one * 0.4f);
+            Assert.IsTrue(OffscreenInstrumentHud.IsBoundsInCameraView(cam, centerBounds, 0.01f));
+
+            var behindBounds = new Bounds(new Vector3(0f, 0f, -5f), Vector3.one * 0.4f);
+            Assert.IsFalse(OffscreenInstrumentHud.IsBoundsInCameraView(cam, behindBounds, 0.01f));
+
+            var offLeftBounds = new Bounds(new Vector3(-10f, 0f, 5f), Vector3.one * 0.4f);
+            Assert.IsFalse(OffscreenInstrumentHud.IsBoundsInCameraView(cam, offLeftBounds, 0.01f));
+        }
+        finally
+        {
+            Object.DestroyImmediate(camGo);
+        }
+    }
+
     [MenuItem("Tests/Run Physics Verification")]
     public static void RunVerificationFromMenu()
     {
@@ -136,6 +181,8 @@ public class LabPhysicsTests
         suite.StandardCircuit_EvaluatesCorrectly_AndMeasuresVoltage();
         suite.GameSettings_ClampsAndResets_Correctly();
         suite.WindowsReleaseDeployer_HelpersAndParsers_WorkCorrectly();
+        suite.DisplayFormatters_MatchSevenSegmentOutput();
+        suite.OffscreenHud_IsBoundsInCameraView_DetectsVisibility();
         Debug.Log("[LabPhysicsTests] All verification tests passed successfully!");
     }
 }

@@ -92,6 +92,7 @@ public class SettingsPanelController : MonoBehaviour
     public static bool IsOpen => ActiveInstance != null && ActiveInstance._root != null && ActiveInstance._root.activeSelf;
 
     private GameObject _root;
+    private RectTransform _cardRt;
     private Slider _fovSlider;
     private TextMeshProUGUI _fovValueTmp;
     private Slider _sensSlider;
@@ -117,7 +118,7 @@ public class SettingsPanelController : MonoBehaviour
 
     private void Update()
     {
-        if (IsOpen && Input.GetKeyDown(KeyCode.Escape))
+        if (IsOpen && Input.GetKeyDown(KeyCode.Escape) && Object.FindAnyObjectByType<ExitButton>() == null)
         {
             CloseActive();
         }
@@ -145,6 +146,8 @@ public class SettingsPanelController : MonoBehaviour
         SyncFromSettings();
         _root.SetActive(true);
         _root.transform.SetAsLastSibling();
+        if (_cardRt != null)
+            LayoutRebuilder.ForceRebuildLayoutImmediate(_cardRt);
 
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
@@ -157,8 +160,9 @@ public class SettingsPanelController : MonoBehaviour
 
         GameSettings.Save();
 
-        // If not in a paused or modal state, lock cursor back for game navigation
-        if (!ExitButton.IsPaused && !HelpPanelController.IsOpen && !LabTutorialController.IsModalOpen && !DevMenuController.IsOpen)
+        // Only re-lock cursor in gameplay scenes when no other modal or pause menu is open
+        bool inLabScene = Object.FindAnyObjectByType<ExitButton>() != null;
+        if (inLabScene && !ExitButton.IsPaused && !HelpPanelController.IsOpen && !LabTutorialController.IsModalOpen && !DevMenuController.IsOpen)
         {
             Cursor.lockState = CursorLockMode.Locked;
             Cursor.visible = false;
@@ -169,17 +173,17 @@ public class SettingsPanelController : MonoBehaviour
     {
         if (_fovSlider != null)
         {
-            _fovSlider.value = GameSettings.Fov;
+            _fovSlider.SetValueWithoutNotify(GameSettings.Fov);
             _fovValueTmp.text = $"{GameSettings.Fov:0}°";
         }
         if (_sensSlider != null)
         {
-            _sensSlider.value = GameSettings.Sensitivity;
+            _sensSlider.SetValueWithoutNotify(GameSettings.Sensitivity);
             _sensValueTmp.text = $"{GameSettings.Sensitivity:0}";
         }
         if (_zoomSlider != null)
         {
-            _zoomSlider.value = GameSettings.ZoomFov;
+            _zoomSlider.SetValueWithoutNotify(GameSettings.ZoomFov);
             _zoomValueTmp.text = $"{GameSettings.ZoomFov:0}°";
         }
     }
@@ -199,8 +203,9 @@ public class SettingsPanelController : MonoBehaviour
         RectTransform card = MainMenuUiFactory.CreatePanel(scrim, "SettingsCard", MainMenuUiFactory.ModalCardColor, true, true);
         card.anchorMin = new Vector2(0.5f, 0.5f);
         card.anchorMax = new Vector2(0.5f, 0.5f);
-        card.sizeDelta = new Vector2(800f, 640f);
+        card.sizeDelta = new Vector2(820f, 600f);
         card.anchoredPosition = Vector2.zero;
+        _cardRt = card;
 
         var cardLayout = card.gameObject.AddComponent<VerticalLayoutGroup>();
         cardLayout.padding = new RectOffset(32, 32, 24, 24);
@@ -209,6 +214,10 @@ public class SettingsPanelController : MonoBehaviour
         cardLayout.childControlHeight = true;
         cardLayout.childForceExpandWidth = true;
         cardLayout.childForceExpandHeight = false;
+
+        var cardCsf = card.gameObject.AddComponent<ContentSizeFitter>();
+        cardCsf.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+        cardCsf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
         // Header
         BuildHeader(card);
@@ -265,13 +274,15 @@ public class SettingsPanelController : MonoBehaviour
         headerRt.SetParent(card, false);
 
         var hl = headerGo.GetComponent<HorizontalLayoutGroup>();
+        hl.spacing = 12f;
+        hl.childAlignment = TextAnchor.MiddleLeft;
         hl.childControlWidth = true;
         hl.childControlHeight = true;
         hl.childForceExpandWidth = false;
         hl.childForceExpandHeight = false;
 
         var headerLe = headerGo.AddComponent<LayoutElement>();
-        headerLe.preferredHeight = 44f;
+        headerLe.preferredHeight = 52f;
 
         var title = MainMenuUiFactory.CreateText(
             headerRt, "Title", "Настройки камеры и управления",
@@ -283,8 +294,8 @@ public class SettingsPanelController : MonoBehaviour
             headerRt, "CloseButton", "Закрыть", 20f,
             CloseActive, true, MainMenuUiFactory.TextPrimary);
         var closeLe = closeBtn.gameObject.AddComponent<LayoutElement>();
-        closeLe.preferredWidth = 140f;
-        closeLe.preferredHeight = 40f;
+        closeLe.preferredWidth = 150f;
+        closeLe.preferredHeight = 44f;
     }
 
     private void BuildFooter(RectTransform card)
@@ -298,7 +309,7 @@ public class SettingsPanelController : MonoBehaviour
         hl.childControlWidth = true;
         hl.childControlHeight = true;
         hl.childForceExpandWidth = true;
-        hl.childForceExpandHeight = false;
+        hl.childForceExpandHeight = true;
 
         var footerLe = footerGo.AddComponent<LayoutElement>();
         footerLe.preferredHeight = 52f;
@@ -306,10 +317,12 @@ public class SettingsPanelController : MonoBehaviour
         Button resetBtn = MainMenuUiFactory.CreateButton(
             footerRt, "ResetButton", "Сбросить по умолчанию", 20f,
             OnResetClicked, true, MainMenuUiFactory.TextSecondary);
+        resetBtn.gameObject.AddComponent<LayoutElement>().preferredHeight = 52f;
 
         Button saveBtn = MainMenuUiFactory.CreateButton(
             footerRt, "SaveButton", "Применить и закрыть", 20f,
             CloseActive, true, MainMenuUiFactory.AccentColor);
+        saveBtn.gameObject.AddComponent<LayoutElement>().preferredHeight = 52f;
     }
 
     private void OnResetClicked()

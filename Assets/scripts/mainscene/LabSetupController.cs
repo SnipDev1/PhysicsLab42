@@ -191,7 +191,7 @@ public class LabSetupController : MonoBehaviour
 
     void Update()
     {
-        bool modalBlocked = ExitButton.IsPaused || HelpPanelController.IsOpen || LabTutorialController.IsModalOpen || SettingsPanelController.IsOpen;
+        bool modalBlocked = ExitButton.IsPaused || HelpPanelController.IsOpen || LabTutorialController.IsModalOpen || SettingsPanelController.IsOpen || DevMenuController.IsOpen;
         if (_reticleGo != null && _reticleGo.activeSelf == modalBlocked)
             _reticleGo.SetActive(!modalBlocked);
         if (_hudRoot != null && _hudRoot.activeSelf == modalBlocked)
@@ -540,7 +540,12 @@ public class LabSetupController : MonoBehaviour
         for (int i = 0; i < _wires.Count; i++)
         {
             if (_wires[i].line != null)
-                Destroy(_wires[i].line.gameObject);
+            {
+                if (Application.isPlaying)
+                    Destroy(_wires[i].line.gameObject);
+                else
+                    DestroyImmediate(_wires[i].line.gameObject);
+            }
         }
         _wires.Clear();
         ClearPortSelection();
@@ -1222,6 +1227,9 @@ public class LabSetupController : MonoBehaviour
 
         _controlsGo = ctrlRt.gameObject;
         _controlsGo.SetActive(_showControls);
+
+        var offscreenHud = _hudRoot.AddComponent<OffscreenInstrumentHud>();
+        offscreenHud.Initialize(this, ipsDisplay, meterDisplay);
 
         UpdateHud();
     }

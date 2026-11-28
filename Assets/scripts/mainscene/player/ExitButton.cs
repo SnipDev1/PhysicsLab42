@@ -1,7 +1,5 @@
-using System.IO;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using UnityEngine.UI;
 
 public class ExitButton : MonoBehaviour
 {
@@ -54,7 +52,7 @@ public class ExitButton : MonoBehaviour
         }
         else if (Input.GetKeyDown(KeyCode.O))
         {
-            if (!DevMenuController.IsOpen && !LabTutorialController.IsModalOpen)
+            if (!DevMenuController.IsOpen && !LabTutorialController.IsModalOpen && !HelpPanelController.IsOpen)
             {
                 if (SettingsPanelController.IsOpen)
                     SettingsPanelController.CloseActive();
@@ -118,33 +116,6 @@ public class ExitButton : MonoBehaviour
             var found = GameObject.Find("Canvas/PauseMenu");
             if (found != null)
                 pauseMenuRoot = found;
-        }
-        if (pauseMenuRoot != null)
-        {
-            EnsureSettingsButtonInPauseMenu();
-        }
-    }
-
-    private void EnsureSettingsButtonInPauseMenu()
-    {
-        var menuCard = pauseMenuRoot.transform.Find("MenuCard");
-        if (menuCard != null && menuCard.Find("SettingsButton") == null)
-        {
-            var btn = MainMenuUiFactory.CreateButton(
-                menuCard, "SettingsButton", "Настройки", 24f,
-                OpenSettings, true, MainMenuUiFactory.TextPrimary);
-
-            var le = btn.gameObject.AddComponent<LayoutElement>();
-            le.preferredHeight = 65f;
-
-            int lastIdx = menuCard.childCount - 1;
-            if (lastIdx > 0)
-                btn.transform.SetSiblingIndex(lastIdx - 1);
-
-            if (menuCard.TryGetComponent<RectTransform>(out var rt))
-            {
-                rt.sizeDelta = new Vector2(rt.sizeDelta.x, 480f);
-            }
         }
     }
 }

@@ -52,6 +52,16 @@ public class RotaryKnob : MonoBehaviour
 
     void Update()
     {
+        if (ExitButton.IsPaused || HelpPanelController.IsOpen || SettingsPanelController.IsOpen || LabTutorialController.IsModalOpen || DevMenuController.IsOpen)
+        {
+            if (_isDragging)
+            {
+                _isDragging = false;
+                IsAnyKnobDragging = false;
+            }
+            return;
+        }
+
         bool hovered = IsPointerOverThisObject();
 
         if (hovered && Input.GetMouseButtonDown(0))

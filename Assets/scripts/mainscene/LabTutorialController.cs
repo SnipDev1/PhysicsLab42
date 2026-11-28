@@ -185,7 +185,7 @@ public class LabTutorialController : MonoBehaviour
                 break;
             case 1:
                 title = "Регулировка положения камеры и приближение";
-                desc = "Отрегулируйте высоту камеры клавишами [−] / [+] и приблизьте вид удержанием [ПКМ] (также доступны [Shift + +/-] для угла обзора и [Ctrl + +/-] для чувствительности).";
+                desc = "Отрегулируйте высоту камеры клавишами [−] / [+] и приблизьте вид удержанием [ПКМ]. Настройки угла обзора (FOV) и чувствительности мыши доступны по клавише [O] или через меню паузы [Esc].";
                 break;
             case 2:
                 title = "Цепь питания ИПС-1 (чёрный и красный)";
@@ -267,7 +267,7 @@ public class LabTutorialController : MonoBehaviour
 
                 float currentY = _cam != null ? _cam.transform.position.y : 0f;
                 checklist = $"{FmtCheck(_heightAdjusted)} Изменить высоту камеры [−] / [+] ({currentY:0.00} м)\n" +
-                            $"{FmtCheck(_zoomUsed)} Приблизить вид [ПКМ] или [Shift + +/-]";
+                            $"{FmtCheck(_zoomUsed)} Приблизить вид [ПКМ] или изменить FOV в [O]";
                 stepDone = _heightAdjusted && _zoomUsed;
                 break;
             }
